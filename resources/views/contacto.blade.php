@@ -6,29 +6,35 @@
     <h1 class="Texto-cabecera m-3">Contáctanos</h1>
 @endsection
 
+
 @section('content')
-    <div class="container my-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="login-card p-4">
-                    <h2 class="mb-4">Información de Contacto</h2>
+    <h1>Contáctanos</h1>
 
-                    <div class="mb-3">
-                        <h5><i class="bi bi-envelope-fill"></i> Email</h5>
-                        <p>brulee-catering@gmail.com</p>
-                    </div>
+    @if(session('contacto_ok'))
+        <div class="alert alert-success">{{ session('contacto_ok') }}</div>
+    @endif
 
-                    <div class="mb-3">
-                        <h5><i class="bi bi-telephone-fill"></i> Teléfono</h5>
-                        <p>+593 99 999 9999</p>
-                    </div>
+    <form method="POST" action="{{ route('contacto.enviar') }}">
+        @csrf
 
-                    <div class="mb-3">
-                        <h5><i class="bi bi-geo-alt-fill"></i> Dirección</h5>
-                        <p>Calderón; calle carapungo oe3-183 y Serange, Quito</p>
-                    </div>
-                </div>
-            </div>
+        <div>
+            <label>Nombre</label>
+            <input type="text" name="nombre" value="{{ old('nombre') }}">
+            @error('nombre') <small>{{ $message }}</small> @enderror
         </div>
-    </div>
+
+        <div>
+            <label>Correo</label>
+            <input type="email" name="correo" value="{{ old('correo') }}">
+            @error('correo') <small>{{ $message }}</small> @enderror
+        </div>
+
+        <div>
+            <label>Mensaje</label>
+            <textarea name="mensaje" rows="5">{{ old('mensaje') }}</textarea>
+            @error('mensaje') <small>{{ $message }}</small> @enderror
+        </div>
+
+        <button type="submit">Enviar</button>
+    </form>
 @endsection

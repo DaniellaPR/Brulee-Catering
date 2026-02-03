@@ -15,11 +15,7 @@
                 <h2> Descripción </h2>
                 <p id="Texto-detalle-producto">{{ $producto->descripcion }}</p>
                 <p><strong>Categoría:</strong> {{ $producto->categoria->nombre }}</p>
-                @if($producto->stock > 0)
-                    <p><strong>Stock disponible:</strong> {{ $producto->stock }} unidades</p>
-                @else
-                    <div class="alert alert-warning">Producto agotado</div>
-                @endif
+             
             </div>
         </div>
 
@@ -28,15 +24,26 @@
 
         <div class="text-end m-3">
             @if($producto->stock > 0)
-                <button class="btn btn-primary btn-lg" id="btn-comprar" data-bs-toggle="modal" data-bs-target="#modalCompra">
+                <button class="btn btn-primary btn-lg" id="btn-comprar" data-bs-toggle="modal" data-bs-target="#modalCompra"
+                title="Hacer pedido de producto {{ $producto->nombre }} ">
                     Comprar
                 </button>
             @endif
-            <a href="{{ route('productos.index') }}" class="btn btn-outline-secondary btn-lg ms-2">
+            <a href="{{ route('productos.index') }}" class="btn btn-outline-secondary btn-lg ms-2"
+            title="Volver a la lista de productos">
                 Volver
             </a>
         </div>
-
+        <div class="toast-container position-fixed top-0 end-0 p-3">
+            <div id="toastCarrito" class="toast align-items-center text-bg-success border-0" role="alert">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        Producto agregado al carrito 🛒
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            </div>
+        </div>
         <!-- Modal de Compra (Carrito) -->
         <div class="modal fade" id="modalCompra" tabindex="-1" aria-labelledby="modalCompraLabel" aria-hidden="true">
             <div class="modal-dialog">
@@ -59,19 +66,23 @@
                             <div class="mb-3 d-flex align-items-center justify-content-center gap-3">
                                 <label for="cantidad" class="form-label">Cantidad</label>
                                 <div class="d-flex align-items-center justify-content-center gap-3">
-                                    <button type="button" class="btn btn-outline-secondary" id="btn-restar">−</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btn-restar"
+                                    title="Restar una unidad de {{ $producto->nombre }}">−</button>
                                     <input type="number" id="cantidad" class="form-control text-center" style="width: 80px;"
                                         value="1" min="1" max="{{ $producto->stock }}">
-                                    <button type="button" class="btn btn-outline-secondary" id="btn-sumar">+</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btn-sumar"
+                                    title="Agregar una unidad de {{ $producto->nombre }}">+</button>
                                 </div>
                             </div>
                         </form>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                            title="Cerrar Pestaña">Cerrar</button>
                             <button type="button" class="btn btn-primary btn-agregar-carrito" id="btn-confirmar"
                                 data-id="{{ $producto->id }}" data-nombre="{{ $producto->nombre }}"
                                 data-precio="{{ $producto->precio }}"
-                                data-imagen="{{ $producto->imagen_url }}">Agregar</button>
+                                data-imagen="{{ $producto->imagen_url }}"
+                                title="Agregar cantidad seleccionada de {{ $producto->nombre }} al carrito">Agregar</button>
                         </div>
                     </div>
                 </div>
@@ -89,7 +100,8 @@
                                 <div class="card shadow-sm h-100">
                                     <img src="{{ $similar->imagen_url }}" class="card-img-top"
                                         alt="{{ $similar->alt_imagen ?? $similar->nombre }}"
-                                        style="height: 200px; object-fit: cover;">
+                                        style="height: 200px; object-fit: cover;"
+                                        title="Ver detalles de {{ $similar->nombre }}">
                                     <div class="card-body text-center">
                                         <h5 class="card-title">{{ $similar->nombre }}</h5>
                                         <p class="fw-bold text-primary">${{ number_format($similar->precio, 2) }}</p>
@@ -120,37 +132,7 @@
             });
 
             // Agregar al carrito
-            $('#btn-confirmar').click(function () {
-                const prdId = $('#selectProducto').val();
-                const cantidad = parseInt($('#cantidad').val());
 
-                // Obtener datos del producto seleccionado
-                const $option = $("#selectProducto option:selected");
-                const nombre = $option.text().trim();
-
-                const producto = {
-                    id: parseInt(prdId),
-                    nombre: nombre,
-                    precio: {{ $producto->precio }},
-                    cantidad: cantidad,
-                    imagen: "{{ $producto->imagen_url }}"
-                };
-
-                // Usar módulo global
-                if (window.Carrito) {
-                    window.Carrito.agregar(producto);
-
-                    alert(cantidad + ' unidad(es) de "' + nombre + '" agregada(s) al carrito.');
-
-                    // Cerrar modal
-                    const modalEl = document.getElementById('modalCompra');
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    modal.hide();
-                } else {
-                    console.error('El módulo Carrito no está cargado');
-                    alert('Error al agregar al carrito');
-                }
-            });
 
             // Al cambiar el select, redirigir a la página del producto seleccionado para ver su precio/info correcta
             $('#selectProducto').change(function () {

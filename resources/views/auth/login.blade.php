@@ -10,12 +10,12 @@
             {{-- Sección visual --}}
             <section class="col-lg-6 d-flex justify-content-center align-items-center gap-4 decor-col">
                 <div class="d-flex flex-column gap-4">
-                    <img src="{{ asset('assets/img/gatoGordo.jpg') }}" alt="Postre Gato Gordo Roll"
+                    <img src="https://res.cloudinary.com/dzxkufyfp/image/upload/v1768772859/pastel-love_ybuv2h.jpg" alt="Postre Pastel Love"
                         class="img-fluid rounded shadow-sm">
-                    <img src="{{ asset('assets/img/julieta.jpg') }}" alt="Arreglo floral junto a postres"
+                    <img src="https://res.cloudinary.com/dzxkufyfp/image/upload/v1768772861/ramo-camille_fn97tr.jpg" alt="Arreglo floral junto a postres"
                         class="img-fluid rounded shadow-sm">
                 </div>
-                <img src="{{ asset('assets/img/macarron-de-fresa.jpg') }}" alt="Macarrón de fresa"
+                <img src="https://res.cloudinary.com/dzxkufyfp/image/upload/v1768772855/sofia_s6auyb.jpg" alt="Postre Sofia"
                     class="img-fluid rounded shadow-sm">
             </section>
 
@@ -62,7 +62,7 @@
                         </div>
 
                         <div class="text-end mt-3">
-                            <button type="submit" class="btn btn-primary colorB" style="width: 100%;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
                                 Iniciar
                             </button>
                         </div>

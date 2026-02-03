@@ -14,7 +14,6 @@ class UsuarioApp extends Model
     protected $keyType = 'string';
     public $timestamps = false;
 
-    // ✅ Columnas reales en MAYÚSCULAS
     protected $fillable = [
         'USR_NOMBRE',
         'CLI_CEDULA',

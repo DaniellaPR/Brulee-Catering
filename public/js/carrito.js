@@ -44,15 +44,8 @@ window.Carrito = (function () {
             });
         }
 
-        const btnVaciar = document.getElementById('btn-vaciar-carrito');
-        if (btnVaciar) {
-            btnVaciar.addEventListener('click', (e) => {
-                e.preventDefault();
-                vaciar();
-            });
-        }
 
-        // ✅ Delegación global: cards + detalle (modalCompra)
+        // Delegación global: cards + detalle (modalCompra)
         document.addEventListener('click', function (e) {
             const btnCar = e.target.closest('.btn-agregar-carrito');
             const btnConfirmar = e.target.closest('#btn-confirmar'); // botón del modal en detalle
@@ -108,8 +101,26 @@ window.Carrito = (function () {
                 return;
             }
 
-            const producto = { id, nombre, precio, cantidad, imagen };
-            window.Carrito.agregar(producto);
+            const producto = {
+                pro_codigo: id,
+                cantidad: cantidad
+            };
+
+
+            window.Carrito.agregar(producto)
+                .then(() => {
+                    mostrarToastCarrito(`Agregado: ${cantidad} ${nombre || producto.nombre}`);
+
+                    if (btnConfirmar) {
+                        const modalEl = document.getElementById('modalCompra');
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    }
+                })
+                .catch((err) => {
+                    console.error(err);
+                    alert(err.message || 'Error desconocido');
+                });
         }, true);
     }
 
@@ -178,26 +189,39 @@ window.Carrito = (function () {
     }
 
     function agregar(producto) {
-        if (!producto || !producto.id) return;
+        if (!producto || !producto.pro_codigo) {
+            console.error('Producto inválido:', producto);
+            return Promise.reject(new Error('Producto sin código'));
+        }
 
         const cantidad = parseInt(producto.cantidad, 10) || 1;
 
-        api('/carrito/agregar', 'POST', {
-            pro_codigo: String(producto.id),
+        return api('/carrito/agregar', 'POST', {
+            pro_codigo: String(producto.pro_codigo),
             cantidad: cantidad
         }, true)
-            .then(() => cargarItems(false))
-            .catch((e) => {
-                console.error('carrito/agregar:', e.message || e);
-                if (e.message && e.message !== '401' && e.message !== '419') {
-                    alert('No se pudo agregar al carrito. Inténtalo de nuevo.');
+            .then((data) => {
+                if (data.items) {
+                    items = data.items;
+                    actualizarBadge();
+                    render(data.total || 0);
+                } else {
+                    cargarItems(false);
                 }
             });
     }
 
     function eliminar(id) {
         api('/carrito/eliminar', 'POST', { pro_codigo: String(id) }, true)
-            .then(() => cargarItems(false))
+            .then((data) => {
+                if (data.items) {
+                    items = data.items;
+                    actualizarBadge();
+                    render(data.total || 0);
+                } else {
+                    cargarItems(false);
+                }
+            })
             .catch((e) => {
                 console.error('carrito/eliminar:', e.message || e);
                 alert('No se pudo eliminar el producto. Inténtalo de nuevo.');
@@ -252,7 +276,8 @@ window.Carrito = (function () {
                 <div class="d-flex align-items-center gap-3">
                     <span class="fw-bold">$${subtotal.toFixed(2)}</span>
                     <button class="btn btn-sm btn-outline-danger btn-eliminar-item"
-                        data-id="${item.id}" aria-label="Eliminar">
+                        data-id="${item.id}" aria-label="Eliminar"
+                        title="Eliminar producto del carrito">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
@@ -263,6 +288,18 @@ window.Carrito = (function () {
 
         $contenedorItems.appendChild(lista);
         $total.textContent = Number(totalBackend || 0).toFixed(2);
+    }
+
+
+    function mostrarToastCarrito(texto) {
+        const toastEl = document.getElementById('toastCarrito');
+        if (!toastEl) return;
+
+        const body = toastEl.querySelector('.toast-body');
+        if (body) body.textContent = texto;
+
+        const toast = bootstrap.Toast.getOrCreateInstance(toastEl);
+        toast.show();
     }
 
     return { init, agregar, eliminar, vaciar, cargarItems };

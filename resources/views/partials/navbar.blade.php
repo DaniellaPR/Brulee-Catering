@@ -1,79 +1,135 @@
+<!-- [BLOQUE] Barra de Navegación Principal -->
 <nav class="navbar sticky-top navbar-expand-lg p-1" style="background: var(--brand-2);"
     aria-label="Navegación principal">
+    <!-- WCAG 1.3.1: Uso de landmark 'nav' para navegación -->
     <div class="container-fluid d-flex justify-content-between">
-        <!-- Lado izquierdo -->
+        
+        <!-- [SECCION] Controles Izquierdos (Regresar / Accesibilidad) -->
         <div class="navbar-brand m-0">
-            <a href="{{ route('home') }}" class="btn btn-outline-dark" aria-label="Regresar">
-                <i class="bi bi-arrow-left"></i>
+            <!-- WCAG 2.4.4: Propósito del enlace identificado -->
+            <a href="{{ route('home') }}" class="btn btn-outline-dark" aria-label="Regresar al inicio" title = "Regresar al inicio">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
             </a>
 
+            <!-- WCAG 4.1.2: Nombre, Función y Valor (Offcanvas Control) -->
             <button class="btn btn-primary" type="button" id="btn-accesibilidad" data-bs-toggle="offcanvas"
-                data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling" aria-label="Accesibilidad">
-                <i class="bi bi-universal-access"></i>
+                data-bs-target="#offcanvasScrolling" aria-controls="offcanvasScrolling" aria-label="Accesibilidad" title = "Barra de Accesibilidad">
+                <i class="bi bi-universal-access" aria-hidden="true"></i>
             </button>
         </div>
 
-        <!-- Lado derecho -->
+        <!-- [SECCION] Controles Derechos (Acciones de Usuario / Carrito) -->
         <div class="d-flex align-items-center gap-2">
-            <a href="{{ route('productos.index') }}" class="btn btn-outline-dark fw-semibold">
+            <!-- WCAG 2.4.7: Foco visible asegurado por clases de Bootstrap -->
+            <a href="{{ route('productos.index') }}" class="btn btn-outline-dark fw-semibold" title = "Ir a productos">
                 Iniciar a comprar
             </a>
 
-            <!-- Botón del carrito -->
+            <!-- WCAG 4.1.2: Botón de carrito con etiqueta accesible y estado dinámico -->
             <button class="btn btn-primary position-relative" type="button" data-bs-toggle="modal"
-                data-bs-target="#modalCarrito" aria-label="Ver carrito">
-                <i class="bi bi-cart"></i>
+                data-bs-target="#modalCarrito" aria-label="Ver carrito de compras" title = "Ver carrito de compras">
+                <i class="bi bi-cart" aria-hidden="true"></i>
                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                     id="carrito-badge" style="display: none;">0</span>
             </button>
 
             @if(session()->has('usuario_id'))
-                {{-- Usuario logueado --}}
-                <button class="btn btn-primary" type="button" id="btn-perfil" aria-label="Perfil">
-                    Hola, {{ session('usuario_id') }} <i class="bi bi-person-circle"></i>
+                <!-- [ESTADO] Usuario Autenticado -->
+                <button class="btn btn-primary" type="button" id="btn-perfil" aria-label="Gestionar perfil de usuario" title = "Gestionar perfil de usuario">
+                   <span aria-hidden="true">Hola, {{ session('usuario_id') }}</span> <i class="bi bi-person-circle" aria-hidden="true"></i>
                 </button>
 
                 <form action="{{ route('logout') }}" method="POST" class="d-inline">
                     @csrf
-                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Cerrar sesión">
-                        <i class="bi bi-box-arrow-right"></i>
+                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="Cerrar sesión actual" title = "Cerrar sesión">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                     </button>
                 </form>
             @else
-                {{-- Usuario invitado --}}
-                <a href="{{ route('login') }}" class="btn btn-primary" aria-label="Iniciar sesión">
-                    Invitado <i class="bi bi-person-circle"></i>
+                <!-- [ESTADO] Usuario Invitado -->
+                <a href="{{ route('login') }}" class="btn btn-primary" aria-label="Iniciar sesión para acceder a más funciones" title="Iniciar sesión">
+                    Invitado <i class="bi bi-person-circle" aria-hidden="true"></i>
                 </a>
             @endif
         </div>
     </div>
 </nav>
 
-{{-- Modal de perfil --}}
+{{-- [BLOQUE] Modal de Gestión de Perfil --}}
 @if(session()->has('usuario_id'))
+    <!-- WCAG 2.1.2: Trampa de teclado manejada por Bootstrap Modal -->
     <div class="modal fade" id="modalPerfil" tabindex="-1" aria-labelledby="modalPerfilLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="modalPerfilLabel">Mi Perfil</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h2 class="modal-title" id="modalPerfilLabel">Mi Perfil</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar modal de perfil"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label small">Correo electrónico</label>
-                        <input type="email" class="form-control" id="perfil-correo" readonly>
-                        <small class="text-muted">El correo no se puede modificar</small>
+                        <label for="perfil-nombre" class="form-label small">
+                            Nombre de usuario
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="perfil-nombre"
+                            readonly
+                        >
+
+                        <small class="text-muted">
+                            El nombre de usuario no se puede modificar
+                        </small>
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label for="perfil-correo" class="form-label small">
+                            Correo electrónico
+                        </label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="perfil-correo"
+                            placeholder="tucorreo@ejemplo.com"
+                            aria-describedby="perfil-error-correo"
+                        >
+
+                        <div
+                            id="perfil-error-correo"
+                            class="text-danger small mt-1"
+                            style="display:none;"
+                        ></div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="perfil-nombre" class="form-label small">Nombre de usuario</label>
-                        <input type="text" class="form-control" id="perfil-nombre" placeholder="Tu nombre">
-                        <div id="perfil-error" class="text-danger small mt-1" style="display:none;"></div>
+                        <label for="perfil-telefono" class="form-label small">
+                            Teléfono (opcional)
+                        </label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="perfil-telefono"
+                            placeholder="Ej: 0999999999"
+                            aria-describedby="perfil-error-telefono"
+                        >
+
+                        <div
+                            id="perfil-error-telefono"
+                            class="text-danger small mt-1"
+                            style="display:none;"
+                        ></div>
                     </div>
+
+
+                    <div id="perfil-error" class="text-danger small mt-2" style="display:none;"></div>
                 </div>
                 <div class="modal-footer d-flex justify-content-between">
-                    <button type="button" class="btn btn-danger btn-sm" id="btn-eliminar-cuenta">
-                        <i class="bi bi-trash"></i> Eliminar cuenta
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-eliminar-cuenta" aria-label="Eliminar cuenta permanentemente">
+                        <i class="bi bi-trash" aria-hidden="true"></i> Eliminar cuenta
                     </button>
                     <div>
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
@@ -87,7 +143,10 @@
     @push('scripts')
         <script>
             $(document).ready(function () {
-                // Configurar token CSRF para AJAX
+                /**
+                 * Inicializa configuración AJAX con CSRF
+                 * Fundamental para seguridad y validación de peticiones
+                 */
                 $.ajaxSetup({
                     headers: {
                         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
@@ -96,69 +155,97 @@
 
                 const modalPerfil = new bootstrap.Modal(document.getElementById('modalPerfil'));
 
-
-                // Abrir modal de perfil
+                /**
+                 * Función: Cargar y mostrar datos del perfil
+                 * Obtiene info vía AJAX y maneja errores de red o servidor
+                 */
                 $('#btn-perfil').on('click', function (e) {
                     e.preventDefault();
 
-                    // Cargar datos del perfil
                     $.get('{{ route("perfil.datos") }}', function (data) {
-                        $('#perfil-correo').val(data.correo);
-                        $('#perfil-nombre').val(data.nombre);
+                        $('#perfil-nombre').val(data.nombre);       // readonly
+                        $('#perfil-correo').val(data.correo);       // editable
+                        $('#perfil-telefono').val(data.telefono || ''); // editable
+
+                        $('#perfil-error').hide().text('');
+                        $('#perfil-error-correo').hide().text('');
+                        $('#perfil-error-telefono').hide().text('');
+
                         modalPerfil.show();
-                    }).fail(function (xhr) {
-                        if (xhr.responseJSON && xhr.responseJSON.message) {
-                            $('#perfil-error').text(xhr.responseJSON.message).show();
-                            return;
-                        }
-                        if (xhr.responseJSON && xhr.responseJSON.errors && xhr.responseJSON.errors.nombre) {
-                            $('#perfil-error').text(xhr.responseJSON.errors.nombre[0]).show();
-                            return;
-                        }
-                        $('#perfil-error').text('Error al actualizar el nombre').show();
+                    }).fail(function () {
+                        $('#perfil-error').text('No se pudieron cargar los datos del perfil.').show();
                     });
 
                 });
 
-                // Guardar cambios
+                /**
+                 * Función: Guardar cambios de perfil
+                 * Valida longitud mínima (WCAG 3.3.3: Sugerencia ante errores) y envía datos
+                 */
                 $('#btn-guardar-perfil').on('click', function () {
-                    const nuevoNombre = $('#perfil-nombre').val().trim();
+                    const nuevoCorreo = $('#perfil-correo').val().trim();
+                    const nuevoTelefono = $('#perfil-telefono').val().trim();
 
-                    if (nuevoNombre.length < 3) {
-                        $('#perfil-error').text('El nombre debe tener al menos 3 caracteres').show();
+                    $('#perfil-error').hide().text('');
+                    $('#perfil-error-correo').hide().text('');
+                    $('#perfil-error-telefono').hide().text('');
+
+                    if (!nuevoCorreo.includes('@') || nuevoCorreo.length < 6) {
+                        $('#perfil-error-correo').text('Ingresa un correo válido.').show();
                         return;
                     }
 
-                    $.post('{{ route("perfil.actualizar.nombre") }}', {
-                        nombre: nuevoNombre
+                    // Teléfono opcional: si se llena, validamos dígitos (7 a 15)
+                    if (nuevoTelefono.length > 0 && !/^\d{7,15}$/.test(nuevoTelefono)) {
+                        $('#perfil-error-telefono').text('El teléfono debe tener entre 7 y 15 dígitos.').show();
+                        return;
+                    }
+
+                    $.post('{{ route("perfil.actualizar") }}', {
+                        correo: nuevoCorreo,
+                        telefono: nuevoTelefono
                     }, function (response) {
                         if (response.success) {
-                            alert('Nombre actualizado correctamente');
-                            location.reload(); // Recargar para actualizar el navbar
+                            alert('Perfil actualizado correctamente');
+                            location.reload();
+                        } else {
+                            $('#perfil-error').text(response.message || 'No se pudo actualizar el perfil.').show();
                         }
                     }).fail(function (xhr) {
-                        if (xhr.responseJSON && xhr.responseJSON.errors) {
-                            $('#perfil-error').text(xhr.responseJSON.errors.nombre[0]).show();
-                        } else {
-                            $('#perfil-error').text('Error al actualizar el nombre').show();
+                        console.log('STATUS:', xhr.status);
+                        console.log('RESPONSE:', xhr.responseText);
+
+                        let msg = 'Error al actualizar el perfil.';
+
+                        // Si viene JSON con message
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            msg = xhr.responseJSON.message;
+                        } 
+                        // Si no, intenta sacar texto plano (útil para 419/500 HTML)
+                        else if (xhr.responseText) {
+                            msg = xhr.responseText.substring(0, 200);
                         }
+
+                        $('#perfil-error').text(msg).show();
                     });
                 });
 
-                // Eliminar cuenta
+                /**
+                 * Función: Eliminar cuenta de usuario
+                 * WCAG 3.3.4: Prevención de errores (Confirmación requerida)
+                 */
                 $('#btn-eliminar-cuenta').on('click', function () {
+                    // Confirmación nativa accesible
                     if (!confirm('¿Estás seguro de que deseas eliminar tu cuenta?\n\nEsta acción no se puede deshacer.')) {
                         return;
                     }
 
-                    // Verificar si tiene pedidos
                     $.get('{{ route("perfil.verificar.pedidos") }}', function (response) {
                         if (response.tienePedidos) {
                             alert('No se puede eliminar la cuenta porque ya has realizado pedidos.\n\nTus datos están asociados a transacciones.');
                             return;
                         }
 
-                        // Proceder con eliminación
                         $.ajax({
                             url: '{{ route("perfil.eliminar.cuenta") }}',
                             type: 'DELETE',
@@ -171,7 +258,7 @@
                                 }
                             },
                             error: function () {
-                                alert('Error al eliminar la cuenta. Por favor, inténtalo de nuevo.');
+                                alert('Ya haz hecho pedidos, no se puede eliminar la cuenta, la cuentá será eliminada automaticamente en 5 años cuando las facturas sean pasadas al histórico por y no sean necesarias por la ley');
                             }
                         });
                     }).fail(function () {
@@ -183,29 +270,34 @@
     @endpush
 @endif
 
-{{-- Modal del Carrito --}}
+<!-- [BLOQUE] Modal del Carrito de Compras -->
 <div class="modal fade" id="modalCarrito" tabindex="-1" aria-labelledby="modalCarritoLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalCarritoLabel">
-                    <i class="bi bi-cart"></i> Mi Carrito
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- WCAG 2.4.6: Encabezados y etiquetas (Título descriptivo del modal) -->
+                <h2 class="modal-title" id="modalCarritoLabel">
+                    <i class="bi bi-cart" aria-hidden="true"></i> Mi Carrito
+                </h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar carrito" title="Cerrar pestaña"></button>
             </div>
             <div class="modal-body">
-                <div id="carrito-items">
+                <!-- Región dinámica para lectores de pantalla -->
+                <div id="carrito-items" role="region" aria-live="polite" aria-label="Elementos del carrito">
                     <!-- Los items se renderizan dinámicamente con JavaScript -->
                 </div>
             </div>
             <div class="modal-footer d-flex justify-content-between">
                 <div>
-                    <h5 class="mb-0">Total: <span class="text-primary">$<span id="carrito-total">0.00</span></span></h5>
+                    <!-- WCAG 1.3.1: Relación visual y semántica -->
+                    <h2 class="mb-0">Total: <span class="text-primary">$<span id="carrito-total">0.00</span></span></h2>
                 </div>
                 <div>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Seguir comprando</button>
-                    <a href="{{ route('checkout.index') }}" class="btn btn-success" id="btn-finalizar-compra">
-                        <i class="bi bi-check-circle"></i> Finalizar compra
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"
+                    title="Cerrar pestaña y seguir comprando">Seguir comprando</button>
+                    <a href="{{ route('checkout.index') }}" class="btn btn-success" id="btn-finalizar-compra" aria-label="Ir a finalizar compra"
+                    title="Finalizar la compra">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i> Finalizar compra
                     </a>
                 </div>
             </div>

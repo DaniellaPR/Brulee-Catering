@@ -1,15 +1,17 @@
 <!doctype html>
 <html lang="es">
+<!-- WCAG 3.1.1: Idioma de la página definido programáticamente -->
 
 <head>
     <meta charset="utf-8">
+    <!-- WCAG 1.4.10: Reflow - El contenido se adapta al ancho del dispositivo sin perdida -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="is-auth" content="{{ session()->has('usuario_id') ? '1' : '0' }}">
 
     <title>@yield('title', 'Brúlée Catering & Event Design')</title>
 
-    <!-- Fuentes -->
+    <!-- [RECURSOS] Fuentes y Estilos -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600;700&display=swap"
@@ -26,34 +28,35 @@
 
     @stack('styles')
 
-    
-
 </head>
 
 <body>
 
     <div class="contenedor">
-        <!-- CABECERA -->
+        <!-- [BLOQUE] Cabecera -->
         <div id="Cabecera" class="Pagina">
-            <img id="Cabecera-logo" src="{{ asset('assets/img/Logo.png') }}" alt="Logo brûlée">
+            <!-- WCAG 1.1.1: Texto alternativo para contenido no textual (Logo) -->
+            <img id="Cabecera-logo" src="https://res.cloudinary.com/dzxkufyfp/image/upload/v1769308285/logo-removebg-preview_fhv3e3.png" alt="Logo brûlée">
             @yield('cabecera-text')
         </div>
 
-        <!-- NAVBAR -->
+        <!-- [BLOQUE] Barra de Navegación -->
         @include('partials.navbar')
 
-        <!-- CONTENIDO PRINCIPAL -->
+        <!-- [BLOQUE] Contenido Principal -->
+        <!-- WCAG 2.4.1: Bypass Blocks - Elemento main para navegar directo al contenido -->
         <main>
             @yield('content')
         </main>
 
-        <!-- FOOTER -->
+        <!-- [BLOQUE] Pie de Página -->
         @include('partials.footer')
     </div>
 
-    <!-- OFFCANVAS ACCESIBILIDAD -->
+    <!-- [MODULO] Panel de Accesibilidad -->
     @include('partials.offcanvas-accesibilidad')
 
+    <!-- [SCRIPTS] Librerías y Lógica Frontend -->
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
@@ -70,6 +73,10 @@
     @stack('scripts')
 
     <script>
+        /**
+         * Lógica de inicialización global
+         */
+
         // Configurar AJAX con CSRF token
         $.ajaxSetup({
             headers: {
@@ -77,9 +84,65 @@
             }
         });
 
-        // Inicializar accesibilidad
+        // Inicializar controlador de accesibilidad (Tamano de fuente, contraste, etc)
         document.addEventListener("DOMContentLoaded", () => {
             new controlarAccesibilidad();
+        });
+    </script>
+
+    <script>
+        /**
+         * Lógica de inicialización global
+         */
+        $(document).ready(function () {
+            // Configurar AJAX con CSRF token
+            $.ajaxSetup({
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                }
+            });
+
+            // 1. Inicializar controlador de accesibilidad (clase externa)
+            new controlarAccesibilidad();
+
+            // 2. Configurar Navegación de Teclado (Trampa de Foco)
+            function configurarNavegacionTeclado() {
+                const offcanvas = document.getElementById('offcanvasScrolling');
+                const btnAccesibilidad = document.getElementById('btn-accesibilidad');
+                const primerBtn = document.getElementById('btn-contraste');
+                const ultimoBtn = document.getElementById('btn-restablecer');
+
+                if (!offcanvas || !btnAccesibilidad) return;
+
+                // Al abrir: mover foco al primer control (ojo/contraste)
+                offcanvas.addEventListener('shown.bs.offcanvas', () => {
+                    primerBtn?.focus();
+                });
+
+                // Al cerrar: devolver foco al botón de la navbar que lo abrió
+                offcanvas.addEventListener('hidden.bs.offcanvas', () => {
+                    btnAccesibilidad.focus();
+                });
+
+                // Si presiona Shift + Tab en el primer botón -> Cerrar panel
+                primerBtn?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab' && e.shiftKey) {
+                        e.preventDefault();
+                        bootstrap.Offcanvas.getInstance(offcanvas)?.hide();
+                    }
+                });
+
+                // Si presiona Tab en el último botón (Reset) -> Cerrar panel
+                ultimoBtn?.addEventListener('keydown', (e) => {
+                    if (e.key === 'Tab' && !e.shiftKey) {
+                        e.preventDefault();
+                        bootstrap.Offcanvas.getInstance(offcanvas)?.hide();
+                    }
+                });
+            }
+
+            // Ejecutar la configuración
+            configurarNavegacionTeclado();
         });
     </script>
 </body>
